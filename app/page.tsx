@@ -11,9 +11,7 @@ import { requestTime, timezoneFor } from "@/lib/timezones";
 import { getPosts } from "@/lib/substack";
 import { getVitals } from "@/lib/health";
 import { Vitals } from "@/components/vitals";
-import { XPost } from "@/components/x-post";
 import { Brand } from "@/components/brand";
-import { getLatestPost } from "@/lib/x";
 
 const roles: Role[] = [
   {
@@ -39,11 +37,10 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const location = await getLocation();
   const timeZone = timezoneFor(location.city);
-  const [spotify, posts, vitals, tweet] = await Promise.all([
+  const [spotify, posts, vitals] = await Promise.all([
     getNowPlaying(),
     getPosts(3),
     getVitals(timeZone),
-    getLatestPost(),
   ]);
   const now = requestTime();
 
@@ -89,8 +86,6 @@ export default async function Home() {
                 <Writing posts={posts} />
               </Row>
             )}
-
-            <XPost post={tweet} now={now} />
 
             <div>
               <Row label="Location">
