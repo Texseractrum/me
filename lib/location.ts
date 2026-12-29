@@ -6,6 +6,11 @@ export interface LocationData {
   updatedAt?: string;
 }
 
+/** iOS reports postal districts as the city ("Dublin 2", "Dublin 6W"); keep just the city. */
+export function cityName(city: string) {
+  return city.trim().replace(/\s+\d{1,2}[a-z]?$/i, "");
+}
+
 let sql: postgres.Sql | null = null;
 
 interface LocationRow {
@@ -25,7 +30,7 @@ function getSupabaseConfig() {
 
 function toLocation(row: LocationRow): LocationData {
   return {
-    city: row.city,
+    city: cityName(row.city),
     country: row.country ?? undefined,
     updatedAt: new Date(row.updated_at).toISOString(),
   };
@@ -106,7 +111,7 @@ export async function getLocation(): Promise<LocationData> {
     if (!location) return { city: null };
 
     return {
-      city: location.city,
+      city: cityName(location.city),
       country: location.country ?? undefined,
       updatedAt: location.updated_at.toISOString(),
     };
@@ -115,7 +120,9 @@ export async function getLocation(): Promise<LocationData> {
   }
 }
 
-export async function setLocation(city: string, country?: string | null) {
+export async function setLocation(rawCity: string, country?: string | null) {
+  const city = cityName(rawCity);
+
   if (getSupabaseConfig()) {
     const rows = (await supabaseRequest("app_location?on_conflict=id", {
       method: "POST",
@@ -151,7 +158,7 @@ export async function setLocation(city: string, country?: string | null) {
   const location = rows[0];
 
   return {
-    city: location.city,
+    city: cityName(location.city),
     country: location.country ?? undefined,
     updatedAt: location.updated_at.toISOString(),
   };

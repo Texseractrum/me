@@ -36,7 +36,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const location = await getLocation();
-  const timeZone = timezoneFor(location.city);
+  const timeZone = timezoneFor(location.city, location.country);
   const [spotify, posts, vitals] = await Promise.all([
     getNowPlaying(),
     getPosts(3),
