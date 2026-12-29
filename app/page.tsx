@@ -91,6 +91,9 @@ export default async function Home() {
               <Row label="Location">
                 <span>
                   {location.city ?? "Unknown"}
+                  {location.city && location.country && (
+                    <span className="text-dim">, {location.country}</span>
+                  )}
                   {timeZone && (
                     <>
                       <span className="text-dim">, </span>
